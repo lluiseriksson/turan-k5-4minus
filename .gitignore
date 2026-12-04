@@ -1,0 +1,10 @@
+.lake/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+paper/preview*/
+__pycache__/
+*.pyc

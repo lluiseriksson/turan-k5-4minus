@@ -1,0 +1,27 @@
+import TuranK5FourMinus
+
+#print axioms TuranK5FourMinus.sq_nonneg_int
+#print axioms TuranK5FourMinus.gram_quad_nonneg
+#print axioms TuranK5FourMinus.gram_entry_le_max_diag
+#print axioms TuranK5FourMinus.classical_cs_finite_n_bound
+#print axioms TuranK5FourMinus.bipartite_22_blowup_fixed_point
+#print axioms TuranK5FourMinus.hitting_set_minus_Emax_bound
+#print axioms TuranK5FourMinus.universal_deg_le_14
+#print axioms TuranK5FourMinus.total_edge_case2_master
+#print axioms TuranK5FourMinus.double_covering_duality
+#print axioms TuranK5FourMinus.U_lt_half
+#print axioms TuranK5FourMinus.three_sevenths_lt_U
+#print axioms TuranK5FourMinus.U_lt_47_100
+#print axioms TuranK5FourMinus.gap_closed_gt_4403_10000
+#print axioms TuranK5FourMinus.env_mono_step
+#print axioms TuranK5FourMinus.env_lt_half_all_n
+#print axioms TuranK5FourMinus.env_lt_49_100_all_n
+#print axioms TuranK5FourMinus.env_lt_48_100_all_n
+#print axioms TuranK5FourMinus.env_lt_47_100_all_n
+#print axioms TuranK5FourMinus.env_lt_cs_all_n_ge_34
+#print axioms TuranK5FourMinus.kns_c2_tail_lt_4913_10000
+#print axioms TuranK5FourMinus.env_lt_kns_limit_all_n_ge_40
+#print axioms TuranK5FourMinus.double_cover_n40
+#print axioms TuranK5FourMinus.double_cover_n50
+#print axioms TuranK5FourMinus.double_cover_n100
+#print axioms TuranK5FourMinus.double_cover_n500

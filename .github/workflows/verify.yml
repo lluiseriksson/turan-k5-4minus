@@ -1,0 +1,34 @@
+name: Verify Turan K_5^(4)- Certificate and Lean 4 Proofs
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-zero-float:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Primary Exhaustive Zero-Float Verifier
+        run: python -B verify/verify_zero_float.py
+      - name: Run Independent Cross-Check & Finite-n Identity Verifier
+        run: python -B verify/verify_cross_and_invariance.py
+
+  lean4-formal-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.31.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain $(cat lean-toolchain)
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4 Library & Audit Axioms
+        run: |
+          lake build
+          lake env lean CheckAxioms.lean
+          ! grep -rnE "\bsorry\b|\badmit\b|\bnative_decide\b|\baxiom\b" TuranK5FourMinus/ TuranK5FourMinus.lean CheckAxioms.lean
