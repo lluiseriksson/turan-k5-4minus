@@ -33,3 +33,7 @@ import TuranK5FourMinus
 #print axioms TuranK5FourMinus.checkKnsDom_sound
 #print axioms TuranK5FourMinus.ourC2_gt_knsC2_40_to_69
 #print axioms TuranK5FourMinus.ourC2_gt_knsC2_70_to_100
+#print axioms TuranK5FourMinus.knsC2_100_exact
+#print axioms TuranK5FourMinus.knsPot_mono_step
+#print axioms TuranK5FourMinus.knsC2_density_le_4913_10000_all_n_ge_100
+#print axioms TuranK5FourMinus.ourC2_gt_knsC2_all_n_ge_40
