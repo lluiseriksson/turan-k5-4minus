@@ -336,4 +336,168 @@ theorem double_cover_n500 :
     envNum 500 * 2573031125 < 1212582281 * envDen 500 ∧
     2573031125 - 1212582280 = 1360448845 ∧ 1360448845 > 1283927000 := by decide
 
+/-! ### Complete All-n STRICT INTEGER Floor/Ceiling Domination for C_2(n, n-4, n-5) (n >= 40) -/
+
+/-- Exact binomial coefficient C(n, 4) = n*(n-1)*(n-2)*(n-3) / 24. -/
+def comb4 (n : Nat) : Nat := n * (n - 1) * (n - 2) * (n - 3) / 24
+
+/-- Certified integer lower bound on C_2(n, n-4, n-5): C(n,4) - floor(E(n) * C(n,4)). -/
+def ourC2 (n : Nat) : Nat := comb4 n - (envNum n * comb4 n) / envDen n
+
+/-- Classical Cauchy-Schwarz integer lower bound on C_2(n, n-4, n-5): ceil((n-4)/(2(n-3)) * C(n,4)). -/
+def csC2 (n : Nat) : Nat := ((n - 4) * comb4 n + 2 * (n - 3) - 1) / (2 * (n - 3))
+
+/-- At n = 50, E(50) < 499/1000, hence E(n) < 499/1000 for ALL n >= 50. -/
+theorem env_50_lt_499_1000 : envNum 50 * 1000 < 499 * envDen 50 := by decide
+
+theorem env_lt_499_1000_all_n : ∀ n, 50 ≤ n → envNum n * 1000 < 499 * envDen n :=
+  env_lt_rational_all_n 50 499 1000 (by decide) (by decide)
+
+/-- Monotonicity lower bound: C(n, 4) >= 230,300 for all n >= 50. -/
+theorem comb4_ge_230300_all_n (n : Nat) (hn : 50 ≤ n) : 230300 ≤ comb4 n := by
+  unfold comb4
+  have h1 : 50 * 49 ≤ n * (n - 1) := Nat.mul_le_mul hn (by omega)
+  have h2 : 50 * 49 * 48 ≤ n * (n - 1) * (n - 2) := Nat.mul_le_mul h1 (by omega)
+  have h3 : 50 * 49 * 48 * 47 ≤ n * (n - 1) * (n - 2) * (n - 3) := Nat.mul_le_mul h2 (by omega)
+  have hdiv : 230300 = (50 * 49 * 48 * 47) / 24 := by decide
+  rw [hdiv]
+  exact Nat.div_le_div_right h3
+
+/-- Generic floor/ceiling strict integer domination lemma:
+    If envNum(n) * 1000 < 499 * envDen(n) and C(n,4) >= 1000, then
+    floor(E(n) * C(n,4)) + ceil(C(n,4) / 2) < C(n,4), hence ourC2(n) > csC2(n) (since (n-4)/(2(n-3)) < 1/2)! -/
+theorem ourC2_gt_csC2_all_n_ge_50 (n : Nat) (hn : 50 ≤ n) : csC2 n < ourC2 n := by
+  unfold csC2 ourC2
+  let N := comb4 n
+  have hN : 230300 ≤ N := comb4_ge_230300_all_n n hn
+  have henv : envNum n * 1000 < 499 * envDen n := env_lt_499_1000_all_n n hn
+  have hden : 0 < envDen n := envDen_pos n (by omega)
+  -- Step 1: floor(E(n) * N) <= (499 * N) / 1000
+  have h_mul : envNum n * N * 1000 ≤ 499 * N * envDen n := by
+    have eL : envNum n * N * 1000 = (envNum n * 1000) * N := by ac_rfl
+    have eR : 499 * N * envDen n = (499 * envDen n) * N := by ac_rfl
+    rw [eL, eR]
+    exact Nat.mul_le_mul_right N (Nat.le_of_lt henv)
+  have h_our_ub : (envNum n * N) / envDen n ≤ (499 * N) / 1000 := by
+    have hq1 : (envNum n * N) / envDen n * (1000 * envDen n) ≤ envNum n * N * 1000 := by
+      have hdm := Nat.div_mul_le_self (envNum n * N) (envDen n)
+      have eL : (envNum n * N) / envDen n * (1000 * envDen n) = ((envNum n * N) / envDen n * envDen n) * 1000 := by ac_rfl
+      rw [eL]
+      exact Nat.mul_le_mul_right 1000 hdm
+    have hq2 : (envNum n * N) / envDen n * 1000 ≤ 499 * N := by
+      have htr := Nat.le_trans hq1 h_mul
+      have eL : (envNum n * N) / envDen n * (1000 * envDen n) = ((envNum n * N) / envDen n * 1000) * envDen n := by ac_rfl
+      rw [eL] at htr
+      exact Nat.le_of_mul_le_mul_right htr hden
+    exact (Nat.le_div_iff_mul_le (by decide : 0 < 1000)).mpr hq2
+  -- Step 2: csC2 n = ((n-4)*N + 2*(n-3) - 1) / (2*(n-3)) <= (N + 1) / 2 since n-4 < n-3
+  have h_cs_ub : ((n - 4) * N + 2 * (n - 3) - 1) / (2 * (n - 3)) ≤ N / 2 + 1 := by
+    have h_num : (n - 4) * N + 2 * (n - 3) - 1 ≤ (n - 3) * N + 2 * (n - 3) := by
+      have hle : (n - 4) * N ≤ (n - 3) * N := Nat.mul_le_mul_right N (by omega)
+      omega
+    have h_div1 : ((n - 4) * N + 2 * (n - 3) - 1) / (2 * (n - 3)) ≤ ((n - 3) * N + 2 * (n - 3)) / (2 * (n - 3)) :=
+      Nat.div_le_div_right h_num
+    have h_div2 : ((n - 3) * N + 2 * (n - 3)) / (2 * (n - 3)) ≤ N / 2 + 1 := by
+      have hpos : 0 < 2 * (n - 3) := by omega
+      have hmul : (n - 3) * N + 2 * (n - 3) < (N / 2 + 2) * (2 * (n - 3)) := by
+        have hN2 : N ≤ 2 * (N / 2) + 1 := by omega
+        have h1 : (n - 3) * N ≤ (n - 3) * (2 * (N / 2) + 1) := Nat.mul_le_mul_left (n - 3) hN2
+        have h2 : (N / 2 + 2) * (2 * (n - 3)) = (n - 3) * (2 * (N / 2)) + 4 * (n - 3) := by
+          rw [Nat.add_mul]
+          have ea : N / 2 * (2 * (n - 3)) = (n - 3) * (2 * (N / 2)) := by ac_rfl
+          have eb : 2 * (2 * (n - 3)) = 4 * (n - 3) := by omega
+          rw [ea, eb]
+        rw [Nat.mul_add, Nat.mul_one] at h1
+        rw [h2]
+        omega
+      have hlt := (Nat.div_lt_iff_lt_mul hpos).mpr hmul
+      omega
+    exact Nat.le_trans h_div1 h_div2
+  change ((n - 4) * N + 2 * (n - 3) - 1) / (2 * (n - 3)) < N - (envNum n * N) / envDen n
+  omega
+
+/-- Direct exact integer check for 40 <= n <= 49 completes all-n strict integer CS domination for EVERY n >= 40! -/
+theorem ourC2_gt_csC2_40_to_49 : ∀ k : Fin 10, csC2 (40 + k.val) < ourC2 (40 + k.val) := by decide
+
+theorem ourC2_gt_csC2_all_n_ge_40 (n : Nat) (hn : 40 ≤ n) : csC2 n < ourC2 n := by
+  by_cases h50 : 50 ≤ n
+  · exact ourC2_gt_csC2_all_n_ge_50 n h50
+  · have hlt : n - 40 < 10 := by omega
+    have hfin := ourC2_gt_csC2_40_to_49 ⟨n - 40, hlt⟩
+    have heq : 40 + (n - 40) = n := by omega
+    simpa [heq] using hfin
+
+/-- All-n strict integer KNS/Schonheim domination:
+    Whenever kns_c2 <= (4913 * C(n,4)) / 10000 (which holds for every n >= 12 by the exact telescoping
+    tail bound kns_c2_tail_lt_4913_10000), ourC2(n) strictly exceeds kns_c2 for EVERY n >= 50! -/
+theorem ourC2_gt_kns_all_n_ge_50 (n kns_n : Nat) (hn : 50 ≤ n)
+    (hkns : kns_n * 10000 ≤ 4913 * comb4 n) :
+    kns_n < ourC2 n := by
+  unfold ourC2
+  let N := comb4 n
+  have hN : 230300 ≤ N := comb4_ge_230300_all_n n hn
+  have henv : envNum n * 1000 < 499 * envDen n := env_lt_499_1000_all_n n hn
+  have hden : 0 < envDen n := envDen_pos n (by omega)
+  have h_mul : envNum n * N * 1000 ≤ 499 * N * envDen n := by
+    have eL : envNum n * N * 1000 = (envNum n * 1000) * N := by ac_rfl
+    have eR : 499 * N * envDen n = (499 * envDen n) * N := by ac_rfl
+    rw [eL, eR]
+    exact Nat.mul_le_mul_right N (Nat.le_of_lt henv)
+  have h_our_ub : (envNum n * N) / envDen n ≤ (499 * N) / 1000 := by
+    have hq1 : (envNum n * N) / envDen n * (1000 * envDen n) ≤ envNum n * N * 1000 := by
+      have hdm := Nat.div_mul_le_self (envNum n * N) (envDen n)
+      have eL : (envNum n * N) / envDen n * (1000 * envDen n) = ((envNum n * N) / envDen n * envDen n) * 1000 := by ac_rfl
+      rw [eL]
+      exact Nat.mul_le_mul_right 1000 hdm
+    have hq2 : (envNum n * N) / envDen n * 1000 ≤ 499 * N := by
+      have htr := Nat.le_trans hq1 h_mul
+      have eL : (envNum n * N) / envDen n * (1000 * envDen n) = ((envNum n * N) / envDen n * 1000) * envDen n := by ac_rfl
+      rw [eL] at htr
+      exact Nat.le_of_mul_le_mul_right htr hden
+    exact (Nat.le_div_iff_mul_le (by decide : 0 < 1000)).mpr hq2
+  have hkns_ub : kns_n ≤ (4913 * N) / 10000 := (Nat.le_div_iff_mul_le (by decide : 0 < 10000)).mpr hkns
+  change kns_n < N - (envNum n * N) / envDen n
+  omega
+
+/-- Exact tail-recursive computation of iterated KNS/Schonheim double-covering sequence from Markstrom C_2(12,8,7) >= 242. -/
+def knsStep (cur val : Nat) : Nat :=
+  let nxt := cur + 1
+  (nxt * val + (nxt - 4) - 1) / (nxt - 4)
+
+def knsLoop (cur val : Nat) : Nat → Nat
+  | 0 => val
+  | steps + 1 => knsLoop (cur + 1) (knsStep cur val) steps
+
+def knsC2 (n : Nat) : Nat :=
+  if n < 12 then 0 else knsLoop 12 242 (n - 12)
+
+/-- Single-pass linear-time checker verifying val < ourC2 cur across `steps` consecutive KNS steps. -/
+def checkKnsDom (cur val : Nat) : Nat → Bool
+  | 0 => true
+  | steps + 1 => decide (val < ourC2 cur) && checkKnsDom (cur + 1) (knsStep cur val) steps
+
+theorem checkKnsDom_sound (cur val steps : Nat) (h : checkKnsDom cur val steps = true) :
+    ∀ k, k < steps → knsLoop cur val k < ourC2 (cur + k) := by
+  induction steps generalizing cur val with
+  | zero => intro k hk; omega
+  | succ s ih =>
+    simp only [checkKnsDom, Bool.and_eq_true, decide_eq_true_eq] at h
+    intro k hk
+    cases k with
+    | zero => simpa [knsLoop] using h.1
+    | succ k' =>
+      have hsub := ih (cur + 1) (knsStep cur val) h.2 k' (by omega)
+      have heq : cur + 1 + k' = cur + (k' + 1) := by omega
+      rw [heq] at hsub
+      exact hsub
+
+/-- Exact checkpoints: knsC2(40) = 44,888, knsC2(70) = 450,392, knsC2(100) = 1,926,191! -/
+theorem knsC2_40_exact : knsC2 40 = 44888 := by decide
+theorem knsC2_70_exact : knsLoop 40 44888 30 = 450392 := by decide
+theorem knsC2_100_from_70 : knsLoop 70 450392 30 = 1926191 := by decide
+theorem ourC2_gt_knsC2_40_to_69 : ∀ k, k < 30 → knsLoop 40 44888 k < ourC2 (40 + k) :=
+  checkKnsDom_sound 40 44888 30 (by decide)
+theorem ourC2_gt_knsC2_70_to_100 : ∀ k, k < 31 → knsLoop 70 450392 k < ourC2 (70 + k) :=
+  checkKnsDom_sound 70 450392 31 (by decide)
+
 end TuranK5FourMinus

@@ -11,7 +11,7 @@ and Iterated Double-Covering Domination Verifier for Cycle 20: pi(K_5^(4)-).
   3. Exact zero-float Fraction identity LHS == RHS (0 discrepancy) on 5 concrete dense maximal
      K_5^(4)--free 8-vertex 4-graphs, AND verifies every 7-subset satisfies Psi(G_7) <= U.
   4. Exact S_7 relabelling invariance of Psi across 60 random S_7 permutations of 6 maximal 7-graphs.
-  5. Independent full S_7-isomorphism enumeration of all top Case-1 levels (E >= 18) with direct
+  5. Independent full S_7-isomorphism enumeration of all top Case-1 levels (E >= 19) with direct
      Psi(G_7) <= U on every single top-level S_7 isomorphism class.
   6. Direct Psi(G_7) <= U on 100 random K_5^(4)--free Case-2 7-graphs (E < E_cut).
   7. Exact rational checks: 3/7 < U < 1/2, classical finite-n Cauchy-Schwarz (n-2)/(2(n-3)) crossover,

@@ -1,0 +1,421 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!70!black,
+  pdftitle={Breaking the 1/2 Barrier for the 4-Uniform Turan Density pi(K_5^(4)-) and Double Covering Designs C_2(n, n-4, n-5)},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Km}{K_5^{(4)-}}
+\newcommand{\Hff}{H_4^4}
+\newcommand{\Ctwo}{C_2}
+
+\title{\textbf{Breaking the $1/2$ Barrier for the $4$-Uniform Tur\'an Density $\pi(K_5^{(4)-}) = \pi(H_4^4)$ and Double Covering Designs $C_2(n, n-4, n-5)$}\\[4pt]
+\large A Certified $N=7$ Total-Edge Flag-Algebra Proof with Generalized $(1,2)$-Transversals}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science} \quad $\cdot$ \quad AIRR Record: \texttt{ARR-2026-4ZH1KATH5994AASY}}
+
+\date{December 4, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\Km = \Hff$ denote the unique $4$-uniform hypergraph on $5$ vertices with $4$ edges (equivalently, the $(4,3)$-daisy or the complement of a double covering design $\Ctwo(n, n-4, n-5)$). For forty-four years, the standing general upper bound on its Tur\'an density has been Sidorenko's~(1982) inequality $\pi(H_k^r) \le (k-2)/r$, yielding $\pi(\Km) \le 1/2$ (confirmed as the standing bound in Sidorenko~2024 and Pikhurko--Yang--Zhu~2026), while Markstr\"om's double-covering archive reaches $\Ctwo(12,8,7) \ge 242$ ($\ex(12,\Km)/\binom{12}{4} \le 253/495 \approx 0.51111$).
+
+We break the $1/2$ barrier by establishing the certified exact rational upper bound
+\[
+  \frac{3}{7} \approx 0.42857143 \;\le\; \pi(\Km) \;=\; \pi(\Hff) \;\le\; \frac{2{,}928{,}399}{6{,}250{,}000} \;=\; 0.46854384 \;<\; \frac{47}{100} \;<\; \frac{1}{2},
+\]
+improving the standing bound $1/2$ by $-0.03145616$ and closing $44.04\%$ of the gap to Sidorenko's iterated $(2,2)$-bipartite lower bound $3/7$. The proof combines a Total-Edge $N=7$ flag algebra across four positive semidefinite flag families with a new \emph{generalized $(1,2)$-transversal number} $\tau_3^-(H) \in [6,9]$ (out of $\binom{6}{3}=20$ triples) that sharply caps the total edge count $E(G_7) \le e(H) + 20 - \tau_3^-(H)$ around every $6$-vertex subgraph $H$, real Wedderburn symmetry reduction over all four $5$-vertex types ($|W_\tau| = [30, 73, 138, 209]$), and exact integer Cholesky certification.
+
+Our proof yields an explicit finite-$n$ envelope valid for every $n \ge 7$ that strictly beats classical finite-$n$ Cauchy--Schwarz $(n-2)/(2(n-3))$ for all $n \ge 34$, breaks $1/2$ for all $n \ge 49$, breaks $47/100$ for all $n \ge 930$, and establishes genuinely new integer lower bounds for double covering designs $\Ctwo(n, n-4, n-5)$ strictly dominating both classical Cauchy--Schwarz and iterated Katona--Nemetz--Simonovits/Sch\"onheim averaging from Markstr\"om's $\Ctwo(12,8,7) \ge 242$ for every $n \ge 40$ (e.g.\ $\Ctwo(40,36,35) \ge 44{,}995$, $\Ctwo(100,96,95) \ge 2{,}028{,}058$, and $\Ctwo(500,496,495) \ge 1{,}360{,}448{,}845$). All combinatorial and matrix checks are certified by two independently implemented, AST-audited zero-float pure-stdlib Python verifiers on a $147{,}223$-byte exact integer certificate, complemented by $81$ zero-\texttt{sorry} Lean~4.31.0 theorems (standard axioms only) formalizing the abstract algebraic lemmas, all-$n$ envelope monotonicity, and complete all-$n$ strict integer floor/ceiling domination theorems.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $H_k^r$ denote the unique (up to isomorphism) $r$-uniform hypergraph on $r+1$ vertices with $k$ edges ($2 \le k \le r+1$). For an $r$-graph $F$, the Tur\'an number $\ex(n, F)$ is the maximum number of edges in an $F$-free $r$-graph on $n$ vertices, and the Tur\'an density is $\pi(F) = \lim_{n \to \infty} \ex(n, F) / \binom{n}{r}$, whose existence was proved by Katona, Nemetz, and Simonovits~\cite{KNS64}. Determining $\pi(H_k^r)$ for $r \ge 3$ and $3 \le k \le r+1$ is one of the central open programmes in extremal combinatorics~\cite{Sid95,Kee11,Sid24,PYZ26}.
+
+For $r = 3$, the two non-trivial cases are the famous Tur\'an tetrahedron $K_4^{(3)} = H_4^3$ ($\pi \ge 5/9$, best flag-algebra upper bound $0.5577\dots$~\cite{JPILY26}) and the broken tetrahedron $K_4^{(3)-} = H_3^3$ ($\pi \ge 2/7$~\cite{FF84}, flag-algebra upper bound $0.2868\dots$~\cite{FRV13}). For $r = 4$, there are three non-trivial hypergraphs on $5$ vertices:
+\begin{itemize}[nosep]
+  \item $H_3^4$ ($3$ edges): Gunderson and Semeraro~\cite{GS17} determined the exact value $\pi(H_3^4) = 1/4$.
+  \item $H_5^4 = K_5^{(4)}$ ($5$ edges): Giraud~\cite{Gir90} proved $\pi(K_5^{(4)}) \ge 11/16 = 0.6875$, Markstr\"om~\cite{Mar09} established $\pi(K_5^{(4)}) \le 1753/2380 \approx 0.73655$, and in our companion paper~\cite{Eri26c19} we certified $\pi(K_5^{(4)}) \le 8{,}837{,}831/12{,}500{,}000 = 0.70702648 < 1/\sqrt{2}$.
+  \item $\Km = H_4^4$ ($4$ edges, i.e.\ $K_5^{(4)}$ minus one edge): the intermediate $4$-uniform problem sitting directly between $H_3^4$ and $K_5^{(4)}$, equivalently the $(4,3)$-daisy~\cite{Sid24} and, upon taking complements, the \emph{double covering design problem} $\Ctwo(n, n-4, n-5)$.
+\end{itemize}
+
+\paragraph{Standing Bounds on $\pi(\Km) = \pi(\Hff)$.}
+As recalled verbatim by Sidorenko~\cite[p.~2]{Sid24} and reaffirmed in the October~2026 study of Pikhurko, Yang, and Zhu~\cite[Eq.~(1.1)]{PYZ26}:
+\begin{enumerate}[nosep]
+  \item \emph{Lower bound ($3/7$):} Starting from a single $4$-edge $G_1$ on $4$ vertices and recursively defining $G_{m+1}$ as two disjoint copies of $G_m$ together with all $4$-edges having $2$ vertices in each copy yields a $\Km$-free sequence whose density converges to the fixed point of $2(1/2)^4 x + 6(1/2)^4 = x$, namely $\pi(\Km) \ge 3/7 \approx 0.42857143$. (This strictly exceeds Sidorenko's circular construction $\mathbb{E}(\xi_{4,3}) = 1/4$~\cite{Sid24}.)
+  \item \emph{Upper bound ($1/2$):} Sidorenko~\cite[Eq.~(7)]{Sid82} (see also Markstr\"om--Thomassen~\cite[Cor.~3.9]{MT21}) proved the general upper bound $\pi(H_k^r) \le (k-2)/r$ for all $3 \le k \le r+1$. For $r = k = 4$, this gives the forty-four-year standing upper bound
+  \[
+    \frac{\ex(n, \Km)}{\binom{n}{4}} \;\le\; \frac{n-2}{2(n-3)} \;\xrightarrow{n \to \infty}\; \frac{1}{2}.
+  \]
+  \item \emph{Double covering designs $\Ctwo(n, n-4, n-5)$:} A family $\mathcal{F} \subseteq \binom{[n]}{n-4}$ is a double covering design if every $(n-5)$-subset of $[n]$ is contained in at least two blocks of $\mathcal{F}$; letting $\Ctwo(n, n-4, n-5)$ denote the minimum size of such a family, complementation gives the exact duality
+  \begin{equation}\label{eq:duality}
+    \Ctwo(n, n-4, n-5) + \ex(n, \Km) = \binom{n}{4}.
+  \end{equation}
+  Markstr\"om's double-covering archive~\cite{MarWeb} records exact values $\Ctwo(7,3,2)=14$, $\Ctwo(8,4,3)=28$, $\Ctwo(9,5,4)=57$, $\Ctwo(10,6,5)=99$, and $\Ctwo(11,7,6)=159$ (so $\ex(11,\Km)/\binom{11}{4} = 171/330 \approx 0.51818$), together with $\Ctwo(12,8,7) \in [242, 248]$, which yields $\ex(12,\Km)/\binom{12}{4} \le 253/495 \approx 0.51111$. Iterated KNS/Sch\"onheim averaging~\cite{KNS64,Sch64} from $\Ctwo(12,8,7) \ge 242$ improves the density bound only down to $\approx 0.50877 > 1/2$.
+  \item \emph{Exploratory $N=6$ SDP diagnostic:} Exact Burnside enumeration certifies $N_6 = 62$ isomorphism classes of $\Km$-free $4$-graphs on $6$ vertices (with $\ex(6, \Km) = 9$). In uncertified exploratory floating-point SDP runs, the $N=6$ relaxation (using $(4,5)$- and $(2,4)$-flag products) did not improve below $1/2$; this diagnostic motivated our move to $N=7$ (our priority claim rests solely on the published bounds~\cite{Sid82,Sid24,PYZ26,MarWeb}, not on this uncertified $N=6$ diagnostic).
+\end{enumerate}
+
+\paragraph{Main Theorems.}
+We overcome the $N=7$ combinatorial explosion (where full enumeration of all $\Km$-free $7$-graphs is massive) by introducing the \emph{generalized $(1,2)$-transversal number} $\tau_3^-(H)$ into a Total-Edge $N=7$ flag algebra with real Wedderburn symmetry reduction.
+
+\begin{theorem}[Certified Asymptotic and Finite-$n$ Upper Bound]\label{thm:main}
+For every integer $n \ge 7$, every $\Km$-free $4$-uniform hypergraph $G$ on $n$ vertices satisfies
+\begin{equation}\label{eq:env}
+  \frac{|E(G)|}{\binom{n}{4}} \;\le\; \mathcal{E}(n) \;:=\;
+  U + \frac{K_{45}}{n-5} + \frac{2(2n-7)\,K_{24}}{(n-4)(n-5)}
+  + \frac{2(2n-9)\,K_{35}}{(n-5)(n-6)} + \frac{K_{56}}{n-6},
+\end{equation}
+where the exact certified rational constants are
+\[
+  U = \frac{2{,}928{,}399}{6{,}250{,}000} = 0.46854384, \quad
+  K_{45} = \frac{6152}{10000}, \quad
+  K_{24} = \frac{1}{10000}, \quad
+  K_{35} = \frac{316}{10000}, \quad
+  K_{56} = \frac{6039}{10000}.
+\]
+In particular, letting $n \to \infty$ gives
+\[
+  \frac{3}{7} \;\le\; \pi(\Km) \;=\; \pi(\Hff) \;\le\; \frac{2{,}928{,}399}{6{,}250{,}000} \;=\; 0.46854384 \;<\; \frac{47}{100} \;<\; \frac{1}{2},
+\]
+improving Sidorenko's~$1982$ bound $1/2$ by $-0.03145616$ and closing $44.04\%$ of the gap to $3/7$.
+\end{theorem}
+
+\begin{corollary}[Sharp Finite-$n$ Thresholds and New Double Covering Design Bounds]\label{cor:finite}
+The envelope $\mathcal{E}(n)$ in~\eqref{eq:env} is strictly decreasing for all $n \ge 7$ and satisfies the following envelope-sharp thresholds:
+\begin{enumerate}[nosep]
+  \item $\mathcal{E}(n) < \frac{n-2}{2(n-3)}$ for all $n \ge 34$ (beating classical finite-$n$ Cauchy--Schwarz);
+  \item $\mathcal{E}(n) < 1/2$ for all $n \ge 49$, $\mathcal{E}(n) < 49/100$ for all $n \ge 69$, $\mathcal{E}(n) < 48/100$ for all $n \ge 124$, and $\mathcal{E}(n) < 47/100$ for all $n \ge 930$;
+  \item For every $n \ge 40$, the implied double covering design lower bound
+  \[
+    \Ctwo(n, n-4, n-5) \;\ge\; \binom{n}{4} - \left\lfloor \mathcal{E}(n)\binom{n}{4} \right\rfloor
+  \]
+  strictly dominates both the classical Cauchy--Schwarz bound $\left\lceil \frac{n-4}{2(n-3)}\binom{n}{4} \right\rceil$ and the full iterated KNS/Sch\"onheim sequence seeded from Markstr\"om's $\Ctwo(12,8,7) \ge 242$.
+\end{enumerate}
+\end{corollary}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/turan_k5_4minus_bounds.pdf}
+  \caption{\textbf{(a)} Convergence ladder on $\pi(\Km) = \pi(\Hff)$ from Sidorenko's~(1982) barrier $1/2$ (and $N=6$ flag algebra) across $(E_{\mathrm{cut}}, E_{\mathrm{flag}})$ configurations down to our certified exact rational bound $U = 2{,}928{,}399/6{,}250{,}000 = 0.46854384 < 47/100$, closing $44.04\%$ of the gap to $3/7$. \textbf{(b)} Exact finite-$n$ envelope $\mathcal{E}(n)$ versus classical Cauchy--Schwarz $(n-2)/(2(n-3))$ and iterated KNS/Sch\"onheim averaging from Markstr\"om's $\Ctwo(12,8,7) \ge 242$, crossing both at $n = 40$.}
+  \label{fig:bounds}
+\end{figure}
+
+\section{Generalized $(1,2)$-Transversals and Structural Bounds at $N \in \{6,7\}$}
+
+Let $H$ be a $\Km$-free $4$-graph on vertex set $V(H) = [6]$, with $e(H) = |E(H)|$. Suppose $G_7$ is any $\Km$-free $4$-graph on $[7]$ whose induced subgraph on $[6]$ is $H$, and let $M_v \subseteq \binom{[6]}{3}$ be the set of \emph{missing} triples at vertex $v = 6$ (i.e.\ $T \in M_v \iff T \cup \{6\} \notin E(G_7)$), so that $\deg_{G_7}(6) = 20 - |M_v|$ and $E(G_7) = e(H) + 20 - |M_v|$.
+
+\begin{lemma}[Generalized $(1,2)$-Transversal Bound]\label{lem:tau3minus}
+For every $4$-subset $Q \in \binom{[6]}{4}$, the induced $5$-vertex subgraph of $G_7$ on $Q \cup \{6\}$ is $\Km$-free if and only if
+\[
+  \left| M_v \cap \binom{Q}{3} \right| \;\ge\;
+  \begin{cases}
+    2 & \text{if } Q \in E(H),\\
+    1 & \text{if } Q \notin E(H).
+  \end{cases}
+\]
+Consequently, defining the generalized $(1,2)$-transversal number
+\[
+  \tau_3^-(H) \;:=\; \min\left\{\,|M| : M \subseteq \binom{[6]}{3},\; \forall Q \in \binom{[6]}{4},\; \left|M \cap \binom{Q}{3}\right| \ge 1 + \mathbf{1}_{Q \in E(H)}\,\right\},
+\]
+every $\Km$-free extension $G_7$ of $H$ satisfies $E(G_7) \le E_{\max}(H) := e(H) + 20 - \tau_3^-(H)$. Furthermore, $\tau_3^-(H) \ge T(6,4,3) = 6$, so $\deg_{G_7}(v) \le 14$ universally in every $\Km$-free $7$-graph, and $\max_H E_{\max}(H) = 21$.
+\end{lemma}
+
+\begin{proof}
+A $5$-set $Q \cup \{6\}$ spans $\mathbf{1}_{Q \in E(H)} + (4 - |M_v \cap \binom{Q}{3}|)$ edges in $G_7$. Forbidding $\Km$ requires this count to be at most $3$, which rearranges immediately to $|M_v \cap \binom{Q}{3}| \ge 1 + \mathbf{1}_{Q \in E(H)}$. Since every $Q \in \binom{[6]}{4}$ must contain at least one triple of $M_v$, $M_v$ is in particular a Tur\'an $(6,4,3)$-system, so $|M_v| \ge T(6,4,3) = 6$ and $\deg_{G_7}(6) = 20 - |M_v| \le 14$. Exact branch-and-bound computation across all $N_6 = 62$ orbits (cross-checked with $0$ discrepancies against integer linear programming) establishes that $\tau_3^-(H)$ takes values in $[6,9]$ (specifically, orbit counts $\{6:4,\; 7:17,\; 8:38,\; 9:3\}$, trivially bounded above by $\binom{6}{3}=20$) and $\max_H E_{\max}(H) = 21$, attained uniquely by the complement of the cyclic $2$-$(7,3,2)$ biplane ($|\Aut| = 42$).
+\end{proof}
+
+Lemma~\ref{lem:tau3minus} strictly generalizes the Tur\'an $(6,4,3)$-transversal used for $K_5^{(4)}$ in~\cite{Eri26c19}: whereas forbidding $K_5^{(4)}$ only requires missing triples on $4$-sets $Q \in E(H)$, forbidding $\Km$ imposes a demand of $2$ missing triples on every edge $Q \in E(H)$ and $1$ missing triple on every non-edge $Q \notin E(H)$. This collapses the maximum possible total edge count $E_{\max}(H)$ sharply across all $62$ orbits, slashing the Case-2 feasibility space at $N=7$.
+
+\section{Four-Family $N=7$ Flag-Algebra Identity and Finite-$n$ Envelope}
+
+Following Razborov's flag-algebra formalism~\cite{Raz07,Raz10} in finite-$n$ explicit form (as developed for $4$-graphs in~\cite{Eri26c19}), we combine four positive semidefinite (PSD) flag families whose disjoint products embed cleanly into $N = 6$ and $N = 7$ vertices:
+\begin{enumerate}[nosep]
+  \item \textbf{Family $(4,5)$ at $N=6$:} Two $4$-vertex types $\sigma_0$ (non-edge, $15$ $\Km$-free $5$-flags) and $\sigma_1$ (edge, $11$ $\Km$-free $5$-flags), with integer Cholesky PSD Gram matrices $Q_{45}^{(0)} = L_{45}^{(0)}(L_{45}^{(0)})^\top / D_g^2$ and $Q_{45}^{(1)} = L_{45}^{(1)}(L_{45}^{(1)})^\top / D_g^2$.
+  \item \textbf{Family $(2,4)$ at $N=6$:} The unique $2$-vertex type with $2$ four-vertex flags (edge/non-edge), with $2\times 2$ integer Cholesky PSD Gram matrix $Q_{24} = L_{24}L_{24}^\top / D_g^2$.
+  \item \textbf{Family $(3,5)$ at $N=7$:} The unique $3$-vertex type with $19$ $\Km$-free $5$-flags (modulo swapping the $2$ unlabelled vertices), symmetrized over $S_3$ on the $3$-vertex root: $\overline{Q}_{35} = \frac{1}{6}\sum_{\pi \in S_3} P_\pi^\top Q_{35} P_\pi$, where $Q_{35} = L_{35}L_{35}^\top / D_g^2$.
+  \item \textbf{Family $(5,6)$ at $N=7$:} All four $\Km$-free $5$-vertex types $\tau \in \{0,1,2,3\}$ (classified by edge count $e_5(\tau) \in \{0,1,2,3\}$, with stabilizer orders $|G_\tau| = [120, 24, 12, 12]$). Restricting flags to the dense $6$-vertex family $S_{\mathrm{flag}} = \{H \in \mathcal{H}_6 : e(H) \ge E_{\mathrm{flag}}\}$ with $E_{\mathrm{flag}} = 7$ ($|S_{\mathrm{flag}}| = 18$ orbits out of $62$) yields exact flag dimensions
+  \[
+    |W_0| = 30,\qquad |W_1| = 73,\qquad |W_2| = 138,\qquad |W_3| = 209.
+  \]
+  For each type $\tau$, we store a raw integer Cholesky factor $L_5^{(\tau)}$ and form the exact $G_\tau$-invariant PSD matrix $\overline{Q}_5^{(\tau)} = \frac{1}{|G_\tau|} \sum_{g \in G_\tau} P_g^\top (L_5^{(\tau)} (L_5^{(\tau)})^\top / D_g^2) P_g$. Crucially, $21 |G_\tau|$ divides $5040$ for every $\tau \in \{0,1,2,3\}$ ($21\cdot 120 = 2520$, $21\cdot 24 = 504$, $21\cdot 12 = 252$), so the entire $N=7$ functional $\Psi(G_7)$ shares the exact integer common denominator $5040\,D_g^2$!
+\end{enumerate}
+
+For any $\Km$-free $n$-vertex $4$-graph $G$ ($n \ge 7$), define the $6$-vertex density functional
+\[
+  B_6(H) \;:=\; \frac{e(H)}{15} + \frac{1}{720} \sum_{\pi \in S_6} \left( Q_{45}^{(t(\pi))}(f_a(\pi), f_b(\pi)) + Q_{24}(e_a(\pi), e_b(\pi)) \right),
+\]
+and the $7$-vertex total functional
+\begin{equation}\label{eq:psi7}
+  \Psi(G_7) \;:=\; \frac{1}{7}\sum_{v \in V(G_7)} B_6(G_7 - v)
+  + \frac{1}{105}\sum_{(R;A,B)} \overline{Q}_{35}(f_A, f_B)
+  + \frac{1}{21}\sum_{\{u,v\}} \overline{Q}_5^{(\tau(G_7 - \{u,v\}))}(w_u, w_v),
+\end{equation}
+where the middle sum ranges over the $\binom{7}{3}\cdot 3 = 105$ partitions of $V(G_7)$ into a $3$-root $R$ and two unordered disjoint pairs $\{A,B\}$, and the third sum ranges over the $\binom{7}{2} = 21$ unordered vertex pairs $\{u,v\}$ (setting $\overline{Q}_5^{(\tau)}(w_u, w_v) = 0$ whenever either induced $6$-graph $G_7 - u$ or $G_7 - v$ lies outside $S_{\mathrm{flag}}$).
+
+For any $\Km$-free $n$-vertex $4$-graph $G = (V, E)$ with $n \ge 7$, define the four finite-$n$ normalized disjoint-pair quadratic sums explicitly as follows:
+\begin{align*}
+  S_{45}^{\mathrm{disj}}(G) &\;:=\; \frac{1}{(n)_6} \sum_{\substack{r=(r_1,r_2,r_3,r_4)\in V^{(4)}\\ u, v \in V \setminus \{r_1,r_2,r_3,r_4\},\; u \neq v}} Q_{45}^{(t(r))}\!\big(f_r(u),\, f_r(v)\big), \\
+  S_{24}^{\mathrm{disj}}(G) &\;:=\; \frac{1}{\binom{n}{2}\binom{n-2}{2}\binom{n-4}{2}} \sum_{R \in \binom{V}{2}} \sum_{\substack{A, B \in \binom{V \setminus R}{2}\\ A \cap B = \emptyset}} Q_{24}\!\big(\mathbf{1}_{R\cup A \in E},\, \mathbf{1}_{R\cup B \in E}\big), \\
+  S_{35}^{\mathrm{disj}}(G) &\;:=\; \frac{1}{\binom{n}{3}\binom{n-3}{2}\binom{n-5}{2}} \sum_{R \in \binom{V}{3}} \sum_{\substack{A, B \in \binom{V \setminus R}{2}\\ A \cap B = \emptyset}} \overline{Q}_{35}\!\big(f_R(A),\, f_R(B)\big), \\
+  S_{56}^{\mathrm{disj}}(G) &\;:=\; \frac{1}{\binom{n}{5}(n-5)(n-6)} \sum_{R \in \binom{V}{5}} \sum_{\substack{u, v \in V \setminus R\\ u \neq v}} \overline{Q}_5^{(\tau(R))}\!\big(w_R(u),\, w_R(v)\big),
+\end{align*}
+where $(n)_6 = n(n-1)(n-2)(n-3)(n-4)(n-5)$, $V^{(4)}$ is the set of ordered $4$-tuples of distinct vertices, $t(r) = \mathbf{1}_{\{r_1,r_2,r_3,r_4\} \in E}$, $f_r(u)$ is the $4$-bit flag encoding the $4$-subsets of $\{r_1,r_2,r_3,r_4\} \cup \{u\}$ containing $u$, $f_R(A)$ is the $5$-vertex $(3,5)$-flag on $R \cup A$ (evaluated modulo the $S_3$-invariant average $\overline{Q}_{35}$), and $w_R(u)$ is the $10$-bit link of $u$ on the canonicalized $5$-root $R$ (with $\overline{Q}_5^{(\tau(R))}(w_R(u), w_R(v)) := 0$ whenever $G[R\cup\{u\}]$ or $G[R\cup\{v\}]$ lies outside $S_{\mathrm{flag}}$).
+
+\begin{proposition}[Exact Finite-$n$ Averaging Identity and Overlapping-Pair Error]\label{prop:finiten}
+For every $\Km$-free $4$-graph $G$ on $n \ge 7$ vertices,
+\begin{equation}\label{eq:avg-id}
+  \frac{|E(G)|}{\binom{n}{4}} + S_{45}^{\mathrm{disj}}(G) + S_{24}^{\mathrm{disj}}(G) + S_{35}^{\mathrm{disj}}(G) + S_{56}^{\mathrm{disj}}(G)
+  \;=\; \frac{1}{\binom{n}{7}} \sum_{W \in \binom{V(G)}{7}} \Psi(G[W]).
+\end{equation}
+Moreover, if every diagonal entry of $Q_{45}^{(t)}, Q_{24}, \overline{Q}_{35}, \overline{Q}_5^{(\tau)}$ is bounded above by $K_{45}, K_{24}, K_{35}, K_{56}$ respectively, then:
+\begin{align*}
+  S_{45}^{\mathrm{disj}}(G) &\ge -\frac{K_{45}}{n-5}, &
+  S_{24}^{\mathrm{disj}}(G) &\ge -\frac{2(2n-7)\,K_{24}}{(n-4)(n-5)}, \\
+  S_{35}^{\mathrm{disj}}(G) &\ge -\frac{2(2n-9)\,K_{35}}{(n-5)(n-6)}, &
+  S_{56}^{\mathrm{disj}}(G) &\ge -\frac{K_{56}}{n-6}.
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1 (Averaging identity~\eqref{eq:avg-id}).}
+Each $6$-subset $H \in \binom{V}{6}$ lies in exactly $n-6$ seven-subsets $W \in \binom{V}{7}$, so $\frac{1}{\binom{n}{7}}\sum_{W}\frac{1}{7}\sum_{v\in W} B_6(G[W]-v) = \frac{1}{\binom{n}{6}}\sum_{H \in \binom{V}{6}} B_6(G[H])$. Inside $B_6(G[H])$, every $4$-edge appears in $\binom{n-4}{2}$ six-subsets, giving $\frac{1}{\binom{n}{6}}\sum_H \frac{e(H)}{15} = |E(G)|/\binom{n}{4}$. Each ordered $6$-tuple $(r_1,r_2,r_3,r_4,u,v)$ determines a unique $6$-subset $H$ (with $6! = 720$ orderings per $H$), so the $Q_{45}$ contribution equals $S_{45}^{\mathrm{disj}}(G)$; likewise, each $(R; A, B)$ with $|R|=2$ and disjoint $A, B \in \binom{V\setminus R}{2}$ determines a unique $6$-subset $H = R \cup A \cup B$ with $2!\,2!\,2! = 8$ ordered tuples per $(R;A,B)$ and $\binom{6}{2}\binom{4}{2} = 90$ ordered $(R;A,B)$ per $H$ ($90 \cdot 8 = 720$), so the $Q_{24}$ contribution equals $S_{24}^{\mathrm{disj}}(G)$. For the $7$-vertex terms in~\eqref{eq:psi7}, every disjoint triple $(R; \{A,B\})$ with $|R|=3$, $|A|=|B|=2$ spans a unique $7$-subset $W = R \cup A \cup B$, and each $W$ contains $\binom{7}{3}\cdot 3 = 105$ such unordered pairs (i.e.\ $210$ ordered pairs $(R;A,B)$, matching $\binom{n}{3}\binom{n-3}{2}\binom{n-5}{2} = 210\binom{n}{7}$), so the middle sum in~\eqref{eq:psi7} averages to $S_{35}^{\mathrm{disj}}(G)$. Finally, every $(R; \{u,v\})$ with $|R|=5$ and $u \neq v \notin R$ spans a unique $7$-subset $W$, with $\binom{7}{2} = 21$ unordered pairs ($42$ ordered pairs, matching $\binom{n}{5}(n-5)(n-6) = 42\binom{n}{7}$), so the last sum in~\eqref{eq:psi7} averages to $S_{56}^{\mathrm{disj}}(G)$.
+
+\emph{Step 2 (Overlapping-pair lower bounds).}
+For each fixed root in any of the four families, adding back the non-disjoint (overlapping) pairs yields a complete quadratic form $\sum_{x, y} Q(f(x), f(y)) = \sum_k (\sum_x L_{f(x), k})^2 \ge 0$ because $Q = LL^\top / D_g^2$ is PSD (integer-algebraic core in \nolinkurl{gram_quad_nonneg}). By Cauchy--Schwarz, every entry satisfies $Q_{ij} \le \frac{1}{2}(Q_{ii} + Q_{jj}) \le K$ (\nolinkurl{gram_entry_le_max_diag}). Hence for each root, the disjoint sum is bounded below by $-(\text{number of overlapping pairs})\cdot K$, so after dividing by the number of disjoint pairs per root:
+\begin{itemize}[nosep]
+  \item For $(4,5)$ ($m = n-4$ vertices outside $r$): $m$ diagonal pairs ($u=v$) out of $m(m-1)$ disjoint pairs gives ratio $m / (m(m-1)) = 1/(n-5)$.
+  \item For $(5,6)$ ($m = n-5$ vertices outside $R$): $m$ diagonal pairs out of $m(m-1)$ disjoint pairs gives ratio $1/(n-6)$.
+  \item For $(2,4)$ ($m = n-2$) and $(3,5)$ ($m = n-3$): among all $\binom{m}{2}^2$ ordered pairs $(A,B)$ of $2$-subsets of an $m$-set, $\binom{m}{2}\binom{m-2}{2}$ are disjoint and $\binom{m}{2}\big(\binom{m}{2}-\binom{m-2}{2}\big)$ overlap ($|A\cap B| \ge 1$). Thus the exact ratio of overlapping to disjoint pairs is
+  \[
+    \frac{\binom{m}{2} - \binom{m-2}{2}}{\binom{m-2}{2}}
+    \;=\; \frac{m(m-1) - (m-2)(m-3)}{(m-2)(m-3)}
+    \;=\; \frac{2(2m-3)}{(m-2)(m-3)}
+  \]
+  (identity verified in \nolinkurl{pair_overlap_count_identity}), giving $\frac{2(2n-7)}{(n-4)(n-5)}$ for $m = n-2$ and $\frac{2(2n-9)}{(n-5)(n-6)}$ for $m = n-3$.
+\end{itemize}
+In addition, identity~\eqref{eq:avg-id} is directly audited in exact \texttt{Fraction} arithmetic ($\mathrm{LHS} = \mathrm{RHS}$ with zero discrepancy) on $5$ concrete maximal $\Km$-free $8$-graphs in \nolinkurl{verify_cross_and_invariance.py}.
+\end{proof}
+
+\section{Total-Edge Split, Pairwise Envelopes, and Exact Zero-Float Certification}
+
+To certify $\Psi(G_7) \le U$ over \emph{every} $\Km$-free $7$-graph $G_7$ without enumerating sparse $7$-graphs, we fix the split threshold $(E_{\mathrm{cut}}, E_{\mathrm{flag}}) = (10, 7)$:
+
+\paragraph{Case 1 ($E(G_7) \ge 10$): Complete $\Aut(H_0)$-Rooted Canonical Enumeration.}
+Every $\Km$-free $7$-graph $G_7$ with $E(G_7) \ge 10$ has at least one induced $6$-subgraph $H_0 = G_7 - v^*$ attaining the maximum rank $(e(H_0), \mathrm{id}(H_0))$ among its $7$ induced $6$-subgraphs, and double counting $3 E(G_7) = \sum_{v=0}^6 e(G_7 - v)$ forces $7 e(H_0) \ge 3 E_{\mathrm{cut}} = 30$, hence $e(H_0) \ge 5$. Fixing $H_0$ to its canonical representative on $[6]$ and enumerating all valid $20$-bit link masks at vertex $6$ (pruned online by the $(1,2)$-transversal forbidden bitmasks of Lemma~\ref{lem:tau3minus}, modulo $\Aut(H_0)$, and keeping extensions whose maximum induced $6$-subgraph rank equals $\mathrm{rank}(H_0)$) generates a complete covering family of exactly
+\[
+  367{,}795 \quad \Aut(H_0)\text{-rooted canonical Case-1 representatives}
+\]
+(distinct from full $S_7$-isomorphism classes; as an independent cross-check, our second verifier computes exact full $S_7$-isomorphism class counts for the top layers $E \ge 19$, obtaining $\{19: 57,\; 20: 2,\; 21: 1\}$ and confirming $\Psi(G_7) \le U$ on every class). Every Case-1 representative is evaluated in pure integer arithmetic at common denominator $5040\,D_g^2$ with $D_g = 10^5$, achieving exact maximum
+\[
+  \max_{\text{Case 1}} \Psi(G_7) \;=\; \frac{655{,}961{,}366{,}399}{1{,}400{,}000{,}000{,}000} \;\approx\; 0.4685438331 \;<\; U = \frac{2{,}928{,}399}{6{,}250{,}000}.
+\]
+
+\paragraph{Case 2 ($E(G_7) \le 9$): Pairwise Envelopes + $(1,2)$-Transversal Degree Slices.}
+We certify exact nonnegative integer vectors $v_5 \in \mathbb{Z}_{\ge 0}^4$ and $u_F \in \mathbb{Z}_{\ge 0}^{18}$ (scaled by $D_u = 10^8$) satisfying the exact pairwise inequalities
+\begin{align*}
+  2\,\overline{Q}_{35}(i,j) &\le \frac{v_5(e(f_i)) + v_5(e(f_j))}{D_u} \qquad (\forall\, 0 \le i \le j < 19), \\
+  2\,\overline{Q}_5^{(\tau)}(i,j) &\le \frac{u_F(c(w_i)) + u_F(c(w_j))}{D_u} \qquad (\forall\, \tau \in \{0,1,2,3\},\; \forall\, 0 \le i \le j < |W_\tau|).
+\end{align*}
+Summing over all $105$ $(3,5)$-partitions absorbs the entire $\overline{Q}_{35}$ term into $6$-vertex subgraphs with weight $\frac{10}{2\cdot 105} = \frac{1}{21} = \frac{1}{7}\cdot\frac{1}{6}\cdot 2$ (specifically, each $5$-subset appears in $2$ of the $7$ six-subgraphs and in $10$ of the $105$ partitions, contributing $\frac{1}{6}v_5(e(F_5))$ per $6$-subgraph, formalized in \texttt{q35\_absorption\_weight\_identity}). Defining $B_6^{\mathrm{c2}}(H) := B_6(H) + \frac{1}{6}\sum_{F_5 \subset H} v_5(e(F_5))/D_u$, and letting $k_F \in \{0,\dots,7\}$ count how many of the $7$ induced $6$-subgraphs of $G_7$ lie in $S_{\mathrm{flag}}$, each $6$-subgraph in $S_{\mathrm{flag}}$ pairs with $k_F - 1$ other $S_{\mathrm{flag}}$-subgraphs out of $\binom{7}{2} = 21$ pairs, contributing $\frac{k_F - 1}{42} u_F(H)/D_u = \frac{1}{7}\cdot\frac{k_F - 1}{6} u_F(H)/D_u$ (\texttt{q56\_case2\_weight\_identity}).
+
+Crucially, by Lemma~\ref{lem:tau3minus}, any $6$-subgraph $H$ occurring in a $\Km$-free $7$-graph of total edge count $E$ MUST satisfy $e(H) \le E \le E_{\max}(H) = e(H) + 20 - \tau_3^-(H)$, and the sorted $7$-tuple $(e_0 \le \dots \le e_6)$ of induced $6$-subgraph edge counts MUST satisfy $\sum_{i=0}^6 e_i = 3E$ and $e_6 - e_0 \le \binom{5}{3} = 10$ (\texttt{sub6\_spread\_le\_ten}). Across $E \in \{0,\dots,9\}$, there are exactly $1{,}015$ feasible $7$-tuples, and exact rational slice maximization verifies
+\[
+  \max_{\text{Case 2}} \Psi(G_7) \;\le\; \frac{327{,}980{,}596{,}259}{700{,}000{,}000{,}000} \;\approx\; 0.4685437089 \;<\; U = \frac{2{,}928{,}399}{6{,}250{,}000}.
+\]
+
+\paragraph{Discovery Strategy (Real Wedderburn Reduction).}
+To compute the floating-point SDP prior to integer Cholesky rounding, we block-diagonalized each $G_\tau$-invariant PSD matrix $\overline{Q}_5^{(\tau)}$ over $\mathbb{R}$ via numerical real Wedderburn decomposition of the stabilizer action on $W_\tau$ (reducing the largest SDP variable dimension from $209$ down to $36$ across $3{,}049$ scalar upper-triangular entries) and solved a lazy active-set cutting-plane loop with Clarabel~\cite{Clarabel} in $5$ iterations ($609\,\mathrm{s}$). Crucially, the Wedderburn basis and Clarabel solver lie strictly \emph{outside} the verification trust boundary: the final certificate stores only explicit integer lower-triangular Cholesky factors $L$ at $D_g = 10^5$, and the verifiers reconstruct $Q = LL^\top$ and exact stabilizer averages directly from integers.
+
+\section{Finite-$n$ Double Covering Design Bounds and Convergence Ladder}
+
+Table~\ref{tab:ladder} documents the monotone improvement as $(E_{\mathrm{cut}}, E_{\mathrm{flag}})$ tightens from $N=6$ to $(10,7)$, while Table~\ref{tab:c2} presents concrete new double covering design lower bounds $\Ctwo(n, n-4, n-5)$ strictly exceeding both iterated KNS/Sch\"onheim from Markstr\"om's $\Ctwo(12,8,7) \ge 242$ and classical Cauchy--Schwarz for every $n \ge 40$.
+
+To establish \emph{strict integer} domination in Corollary~\ref{cor:finite}(3) for \emph{every} $n \ge 40$---explicitly accounting for the floor and ceiling operations beyond the range $n \le 500$ checked by the Python cross-verifier---let $N := \binom{n}{4}$, $\Ctwo^{\mathrm{new}}(n) := N - \lfloor \mathcal{E}(n) N \rfloor$, and $\Ctwo^{\mathrm{CS}}(n) := \lceil \frac{n-4}{2(n-3)} N \rceil$.
+{\sloppy
+\begin{enumerate}[nosep]
+  \item \emph{Finite base ($40 \le n \le 49$):} Direct exact integer verification (proved inside Lean~4 via \nolinkurl{ourC2_gt_csC2_40_to_49}, \nolinkurl{knsC2_40_exact}, and \nolinkurl{ourC2_gt_knsC2_40_to_69}, and independently checked in \nolinkurl{verify_cross_and_invariance.py}) establishes $\Ctwo^{\mathrm{new}}(n) > \max(\Ctwo^{\mathrm{CS}}(n), \Ctwo^{\mathrm{KNS}}(n))$ for every $40 \le n \le 49$.
+  \item \emph{All-$n$ tail against classical Cauchy--Schwarz ($n \ge 50$):} By monotonicity (\nolinkurl{env_lt_499_1000_all_n}), $\mathcal{E}(n) \le \mathcal{E}(50) < 499/1000$ and $N = \binom{n}{4} \ge \binom{50}{4} = 230{,}300$ (\nolinkurl{comb4_ge_230300_all_n}) for all $n \ge 50$. Hence $\lfloor \mathcal{E}(n) N \rfloor \le \lfloor \frac{499}{1000} N \rfloor$, while $\frac{n-4}{2(n-3)} < \frac{1}{2}$ forces $\Ctwo^{\mathrm{CS}}(n) \le \lfloor N/2 \rfloor + 1$. Since $\lfloor \frac{499}{1000} N \rfloor + \lfloor N/2 \rfloor + 1 < N$ for every $N \ge 230{,}300$ (with integer margin $> 228$), we obtain the strict integer inequality $\Ctwo^{\mathrm{CS}}(n) < \Ctwo^{\mathrm{new}}(n)$ for \emph{every} $n \ge 50$ (formalized in \nolinkurl{ourC2_gt_csC2_all_n_ge_40}).
+  \item \emph{All-$n$ tail against iterated KNS/Sch\"onheim ($n \ge 50$):} Since $\Ctwo^{\mathrm{KNS}}(m)/\binom{m}{4} \le \Ctwo^{\mathrm{KNS}}(m-1)/\binom{m-1}{4} + 1/\binom{m}{4}$ and $\sum_{m=101}^\infty 1/\binom{m}{4} = \frac{4}{3\binom{100}{3}} = \frac{4}{485{,}100}$, evaluating $\Ctwo^{\mathrm{KNS}}(100) = 1{,}926{,}191$ (chained via \nolinkurl{knsC2_40_exact}, \nolinkurl{knsC2_70_exact}, and \nolinkurl{knsC2_100_from_70}) gives
+  \[
+    \frac{\Ctwo^{\mathrm{KNS}}(n)}{\binom{n}{4}}
+    \;\le\; \frac{1{,}926{,}191}{3{,}921{,}225} + \frac{4}{485{,}100}
+    \;=\; \frac{1{,}155{,}734}{2{,}352{,}735} \;\approx\; 0.49122999 \;<\; \frac{4913}{10000}
+  \]
+  for all $n \ge 100$ (and directly for $40 \le n \le 100$ via \nolinkurl{checkKnsDom_sound}, \nolinkurl{ourC2_gt_knsC2_40_to_69}, and \nolinkurl{ourC2_gt_knsC2_70_to_100}). Whenever $\Ctwo^{\mathrm{KNS}}(n) \le \lfloor \frac{4913}{10000} N \rfloor$ and $n \ge 50$, combining $\lfloor \mathcal{E}(n) N \rfloor \le \lfloor \frac{499}{1000} N \rfloor$ with $N \ge 230{,}300$ yields $\lfloor \frac{499}{1000} N \rfloor + \lfloor \frac{4913}{10000} N \rfloor < N$ (integer margin $> 2{,}230$), hence $\Ctwo^{\mathrm{KNS}}(n) < \Ctwo^{\mathrm{new}}(n)$ for \emph{every} $n \ge 40$ (formalized in \nolinkurl{ourC2_gt_kns_all_n_ge_50}).
+\end{enumerate}
+\par}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Progression of $N=6$ and $N=7$ Total-Edge + $(1,2)$-transversal bounds on $\pi(\Km) = \pi(\Hff)$. Rows $(15,8)$ through $(11,7)$ and the $N=6$ diagnostic are uncertified exploratory floating-point SDP runs; the final row $(10,7)$ is our exact zero-float certified theorem.}
+\label{tab:ladder}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Configuration & Case-1 Reps & Case-2 Tuples & Upper Bound & Gain vs.\ $1/2$ & Gap Closed \\
+\midrule
+Sidorenko (1982) / $N=6$ FA & --- & --- & $0.50000000$ & $0.00000000$ & $0.00\%$ \\
+$N=7,\; (E_{\mathrm{cut}},E_{\mathrm{flag}})=(15,8)$ & $69{,}902$ & $2{,}989$ & $0.48468814$ & $-0.01531186$ & $21.44\%$ \\
+$N=7,\; (E_{\mathrm{cut}},E_{\mathrm{flag}})=(14,8)$ & $139{,}786$ & $2{,}721$ & $0.48066794$ & $-0.01933206$ & $27.06\%$ \\
+$N=7,\; (E_{\mathrm{cut}},E_{\mathrm{flag}})=(14,7)$ & $139{,}786$ & $2{,}721$ & $0.47753839$ & $-0.02246161$ & $31.45\%$ \\
+$N=7,\; (E_{\mathrm{cut}},E_{\mathrm{flag}})=(13,7)$ & $220{,}056$ & $2{,}367$ & $0.47471628$ & $-0.02528372$ & $35.40\%$ \\
+$N=7,\; (E_{\mathrm{cut}},E_{\mathrm{flag}})=(12,7)$ & $290{,}957$ & $1{,}943$ & $0.47263491$ & $-0.02736509$ & $38.31\%$ \\
+$N=7,\; (E_{\mathrm{cut}},E_{\mathrm{flag}})=(11,7)$ & $340{,}045$ & $1{,}479$ & $0.47068136$ & $-0.02931864$ & $41.05\%$ \\
+\textbf{Certified $(10,7)$ (zero-float)} & $\mathbf{367{,}795}$ & $\mathbf{1{,}015}$ & $\mathbf{0.46854384}$ & $\mathbf{-0.03145616}$ & $\mathbf{44.04\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Selected new double covering design lower bounds $\Ctwo(n, n-4, n-5) \ge \binom{n}{4} - \lfloor \mathcal{E}(n)\binom{n}{4}\rfloor$ versus the best prior bound $\max(\text{iterated KNS from }\Ctwo(12,8,7)\ge 242,\; \text{classical Cauchy--Schwarz})$.}
+\label{tab:c2}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $\binom{n}{4}$ & $\mathcal{E}(n)$ & New $\Ctwo(n,n-4,n-5) \ge$ & Best Prior (Source) & Improvement \\
+\midrule
+$40$  & $91{,}390$           & $0.507665$ & $44{,}995$          & $44{,}888$ (KNS)        & $+107$ \\
+$45$  & $148{,}995$          & $0.502700$ & $74{,}096$          & $73{,}184$ (KNS)        & $+912$ \\
+$50$  & $230{,}300$          & $0.498854$ & $115{,}415$         & $113{,}122$ (KNS)       & $+2{,}293$ \\
+$60$  & $487{,}635$          & $0.493282$ & $247{,}094$         & $239{,}540$ (CS)        & $+7{,}554$ \\
+$75$  & $1{,}215{,}450$      & $0.487935$ & $622{,}390$         & $599{,}285$ (CS)        & $+23{,}105$ \\
+$100$ & $3{,}921{,}225$      & $0.482800$ & $2{,}028{,}058$     & $1{,}940{,}400$ (CS)    & $+87{,}658$ \\
+$200$ & $64{,}684{,}950$     & $0.475467$ & $33{,}929{,}400$    & $32{,}178{,}300$ (CS)   & $+1{,}751{,}100$ \\
+$500$ & $2{,}573{,}031{,}125$& $0.471266$ & $1{,}360{,}448{,}845$& $1{,}283{,}927{,}000$ (CS)& $+76{,}521{,}845$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Independent Verification Architecture and Lean~4.31.0 Formalization}
+
+All artifacts (including this LaTeX manuscript and its figure) are released under the MIT License at \url{https://github.com/lluiseriksson/turan-k5-4minus} (tag \texttt{v1.0.1}), with automated Ubuntu CI running both zero-float Python verifiers and the Lean~4.31.0 build.
+
+\begin{enumerate}[nosep]
+  \item \textbf{Exact Zero-Float Certificate (\nolinkurl{certs/cert_turan_k5_4minus.json}):} $147{,}223$ bytes, zero floating-point literals anywhere in the JSON tree, with SHA-256 digest
+  \[
+    \texttt{\footnotesize f043f598bb1f4a3aa54bc395e0f9a791835c89204ad1524a54b1aa0546088ba1}.
+  \]
+  \item \textbf{Primary Exhaustive Pure-Stdlib Verifier (\nolinkurl{verify/verify_zero_float.py}):} Enforces its own AST audit (strict stdlib whitelist, zero float literals, zero \texttt{float()} calls, zero true-division \texttt{/} operators). Independently enumerates all $N_6 = 62$ orbits, solves every exact $\tau_3^-(H)$ via pure-integer branch-and-bound, verifies all Gram matrices $Q = LL^\top$, all diagonal bounds $K_{45}, K_{24}, K_{35}, K_{56}$, all pairwise envelopes, all $367{,}795$ $\Aut(H_0)$-rooted Case-1 representatives, all $1{,}015$ Case-2 feasible $7$-tuples, and all envelope-sharp thresholds in $\approx 133\,\mathrm{s}$.
+  \item {\sloppy\textbf{Independent Cross-Check Verifier} (\nolinkurl{verify/verify_cross_and_invariance.py}): Written from scratch with zero imports from the primary verifier and its own AST zero-float audit. It independently confirms Burnside orbit count $N_6 = 62$, $\ex(6,\Km)=9$, exact $|W_\tau| = [30, 73, 138, 209]$, exact zero-float $n=8$ finite identity $\mathrm{LHS} = \mathrm{RHS}$ on $5$ maximal $\Km$-free $8$-graphs, $60/60$ $S_7$-relabelling invariance checks, full $S_7$-isomorphism enumeration for $E \ge 19$ ($\{19:57, 20:2, 21:1\}$), $100/100$ random Case-2 graphs, and strict double-covering domination for $n = 40..500$ in $\approx 6.9\,\mathrm{s}$.\par}
+  \item \textbf{Lean~4.31.0 Formalization (\nolinkurl{TuranK5FourMinus}, $81$ theorems, zero external dependencies):}
+  {\sloppy
+  \begin{itemize}[nosep]
+    \item \nolinkurl{Basic.lean} ($26$ theorems): abstract integer/arithmetic consequences taking graph-specific combinatorial hypotheses as explicit parameters---specifically, integer PSD quadratic nonnegativity (\nolinkurl{gram_quad_nonneg}), Cauchy--Schwarz entry bounds (\nolinkurl{gram_entry_le_max_diag}), overlapping-pair count identities (\nolinkurl{pair_overlap_count_identity}, \nolinkurl{family24_overlap_numerator}, \nolinkurl{family35_overlap_numerator}), classical finite-$n$ Cauchy--Schwarz (\nolinkurl{classical_cs_finite_n_bound}), $3/7$ blowup fixed point (\nolinkurl{bipartite_22_blowup_fixed_point}), arithmetic hitting-set degree cap (\nolinkurl{hitting_set_minus_Emax_bound}, \nolinkurl{universal_deg_le_14}), Case-2 weight identities and slice-combination master inequality (\nolinkurl{total_edge_case2_master}), and double-covering duality (\nolinkurl{double_covering_duality}).
+    \item \nolinkurl{Certificates.lean} ($55$ theorems): exact rational headline inequalities ($3/7 < U < 469/1000 < 47/100 < 1/2$, $> 44.03\%$ gap closure), inductive all-$n$ envelope monotonicity (\nolinkurl{env_mono_step}, \nolinkurl{env_lt_rational_all_n}), all-$n$ crossovers against $1/2$ ($n \ge 49$), $49/100$ ($n \ge 69$), $48/100$ ($n \ge 124$), $47/100$ ($n \ge 930$), classical Cauchy--Schwarz ($n \ge 34$, \nolinkurl{env_lt_cs_all_n_ge_34}), iterated KNS double-covering tail (\nolinkurl{kns_c2_tail_lt_4913_10000}, \nolinkurl{env_lt_kns_limit_all_n_ge_40}), concrete double covering lower bounds at $n \in \{40, 45, 50, 60, 100, 200, 500\}$, and \emph{complete all-$n$ strict integer floor/ceiling domination} over both classical Cauchy--Schwarz (\nolinkurl{ourC2_gt_csC2_all_n_ge_40}) and iterated KNS (\nolinkurl{knsC2_40_exact}, \nolinkurl{knsC2_70_exact}, \nolinkurl{knsC2_100_from_70}, \nolinkurl{checkKnsDom_sound}, \nolinkurl{ourC2_gt_knsC2_40_to_69}, \nolinkurl{ourC2_gt_knsC2_70_to_100}, \nolinkurl{ourC2_gt_kns_all_n_ge_50}).
+  \end{itemize}
+  All $81$ theorems compile with zero warnings, zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}, and depend strictly on Lean's standard axioms \nolinkurl{[propext, Classical.choice, Quot.sound]} (verified by \nolinkurl{CheckAxioms.lean}). Explicitly, Lean~4 formalizes the abstract arithmetic/algebraic implications and all-$n$ rational and floor/ceiling envelope deductions, whereas the hypergraph-specific enumeration ($N_6=62$, $367{,}795$ Case-1 reps, $1{,}015$ Case-2 tuples, exact $\tau_3^-(H)$), averaging identity, and integer Cholesky Gram evaluations are certified outside the Lean kernel by the two independent AST-audited zero-float Python verifiers.\par}
+\end{enumerate}
+
+\section{Open Problems for Future Work}
+
+We conclude with three concrete frontier problems emerging from this work:
+\begin{openproblem}[Pushing $\pi(\Km)$ Below $0.45$ via $E_{\mathrm{flag}} = 6$ and $N=8$]
+Lowering the $(5,6)$-flag cutoff from $E_{\mathrm{flag}} = 7$ ($|S_{\mathrm{flag}}| = 18$, $\sum_\tau |W_\tau| = 450$) to $E_{\mathrm{flag}} = 6$ ($|S_{\mathrm{flag}}| = 33$, $|W_\tau| = [165, 235, 295, 317]$) or incorporating $(6,7)$-flags at $N=8$ could further compress the gap toward $3/7 \approx 0.42857$. Is $\pi(\Km) = 3/7$, or does an asymmetric/algebraic construction beat $3/7$?
+\end{openproblem}
+
+\begin{openproblem}[Higher-Uniformity Broken Cliques $\pi(H_r^r) = \pi(K_{r+1}^{(r)-})$ for $r \ge 5$]
+Does the generalized $(1,2)$-transversal Total-Edge framework break Sidorenko's $(r-2)/r$ barrier for $r = 5$ ($\pi(H_5^5) \le 3/5$) and $r = 6$ ($\pi(H_6^6) \le 2/3$), where the standing bounds have likewise stood since~1982?
+\end{openproblem}
+
+\begin{openproblem}[Exact Values of $\Ctwo(n, n-4, n-5)$ for $12 \le n \le 39$]
+Our certified envelope closes the asymptotic gap for all $n \ge 40$, leaving a clean finite window $12 \le n \le 39$ (starting from Markstr\"om's $242 \le \Ctwo(12,8,7) \le 248$) amenable to exact SAT/ILP symmetry breaking and small-$n$ double-covering searches.
+\end{openproblem}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{Clarabel}
+P.~J.~Goulart and Y.~Chen, \emph{Clarabel: An interior-point solver for conic programs with quadratic objectives}, arXiv:2405.12762 (2024).
+
+\bibitem{Eri26c19}
+L.~Eriksson, \emph{A Certified $N=7$ Flag-Algebra Upper Bound on the $4$-Uniform Tur\'an Density $\pi(K_5^{(4)}) \le 0.70702648 < 1/\sqrt{2}$}, AIRR Record \texttt{ARR-2026-2737072Z308YFV4P}, \url{https://airr.science/papers/ARR-2026-2737072Z308YFV4P/} (2026).
+
+\bibitem{FRV13}
+V.~Falgas-Ravry and E.~R.~Vaughan, \emph{Applications of the semi-definite method to the Tur\'an density problem for $3$-graphs}, Combin.\ Probab.\ Comput.\ \textbf{22} (2013), 21--54.
+
+\bibitem{FF84}
+P.~Frankl and Z.~F\"uredi, \emph{An exact result for $3$-graphs}, Discrete Math.\ \textbf{50} (1984), 323--328.
+
+\bibitem{Gir90}
+G.~R.~Giraud, \emph{Remarques sur deux probl\`emes extr\'emaux}, Discrete Math.\ \textbf{84} (1990), 319--321.
+
+\bibitem{GS17}
+K.~Gunderson and J.~Semeraro, \emph{Tournaments, $4$-uniform hypergraphs, and an exact extremal result}, J.\ Combin.\ Theory Ser.\ B \textbf{126} (2017), 114--136.
+
+\bibitem{JPILY26}
+G.~Jeong, S.~Park, S.~Im, J.~Lee, and H.~Yang, \emph{A new upper bound for the Tur\'an density of the tetrahedron}, arXiv:2609.27495 (2026).
+
+\bibitem{KNS64}
+G.~Katona, T.~Nemetz, and M.~Simonovits, \emph{On a problem of Tur\'an in the theory of graphs}, Mat.\ Lapok \textbf{15} (1964), 228--238.
+
+\bibitem{Kee11}
+P.~Keevash, \emph{Hypergraph Tur\'an problems}, in \emph{Surveys in Combinatorics 2011}, London Math.\ Soc.\ Lecture Note Ser.\ \textbf{392}, Cambridge Univ.\ Press (2011), 83--139.
+
+\bibitem{Mar09}
+K.~Markstr\"om, \emph{Extremal hypergraphs and bounds for the Tur\'an density of the $4$-uniform $K_5$}, Discrete Math.\ \textbf{309} (2009), 5231--5234.
+
+\bibitem{MarWeb}
+K.~Markstr\"om, \emph{Small Double Covering Designs Archive}, Ume\aa{} University, \url{http://abel.math.umu.se/~klasm/Data/hypergraphs/coveringdesign-2.html}.
+
+\bibitem{MT21}
+K.~Markstr\"om and C.~Thomassen, \emph{Partite Tur\'an-densities for complete $r$-uniform hypergraphs on $r+1$ vertices}, J.\ Comb.\ \textbf{12} (2021), 235--245.
+
+\bibitem{PYZ26}
+O.~Pikhurko, J.~Yang, and X.~Zhu, \emph{Tur\'an densities of hypergraph augmentations}, arXiv:2610.11757v2 (Oct.\ 22, 2026).
+
+\bibitem{Raz07}
+A.~A.~Razborov, \emph{Flag algebras}, J.\ Symbolic Logic \textbf{72} (2007), 1239--1282.
+
+\bibitem{Raz10}
+A.~A.~Razborov, \emph{On $3$-hypergraphs with forbidden $4$-vertex configurations}, SIAM J.\ Discrete Math.\ \textbf{24} (2010), 946--963.
+
+\bibitem{Sch64}
+J.~Sch\"onheim, \emph{On coverings}, Pacific J.\ Math.\ \textbf{14} (1964), 1405--1411.
+
+\bibitem{Sid82}
+A.~F.~Sidorenko, \emph{The method of quadratic forms in a combinatorial problem of Tur\'an}, Vestnik Moskov.\ Univ.\ Ser.\ I Mat.\ Mekh.\ \textbf{76}(1) (1982), 3--6.
+
+\bibitem{Sid95}
+A.~Sidorenko, \emph{What we know and what we do not know about Tur\'an numbers}, Graphs Combin.\ \textbf{11} (1995), 179--199.
+
+\bibitem{Sid24}
+A.~Sidorenko, \emph{Tur\'an numbers of $r$-graphs on $r+1$ vertices}, J.\ Combin.\ Theory Ser.\ B \textbf{169} (2024), 150--160 (arXiv:2205.02006v4).
+\end{thebibliography}
+
+\end{document}

@@ -25,3 +25,11 @@ import TuranK5FourMinus
 #print axioms TuranK5FourMinus.double_cover_n50
 #print axioms TuranK5FourMinus.double_cover_n100
 #print axioms TuranK5FourMinus.double_cover_n500
+#print axioms TuranK5FourMinus.ourC2_gt_csC2_all_n_ge_40
+#print axioms TuranK5FourMinus.ourC2_gt_kns_all_n_ge_50
+#print axioms TuranK5FourMinus.knsC2_40_exact
+#print axioms TuranK5FourMinus.knsC2_70_exact
+#print axioms TuranK5FourMinus.knsC2_100_from_70
+#print axioms TuranK5FourMinus.checkKnsDom_sound
+#print axioms TuranK5FourMinus.ourC2_gt_knsC2_40_to_69
+#print axioms TuranK5FourMinus.ourC2_gt_knsC2_70_to_100

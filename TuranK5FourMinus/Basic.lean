@@ -195,11 +195,6 @@ theorem classical_cs_finite_n_bound (n E cn3 cn4 : Nat)
     2 * (1/2)^4 * (3/7) + 6 * (1/2)^4 = 3/7, cleared of denominators (times 16 * 7 = 112). -/
 theorem bipartite_22_blowup_fixed_point : 2 * 3 + 6 * 7 = 16 * 3 := by decide
 
-/-- 7-vertex 4-graph double counting: every 4-edge lies in 3 of the 7 induced 6-subgraphs. -/
-theorem seven_vertex_edge_sum (e0 e1 e2 e3 e4 e5 e6 E : Nat)
-    (h : e0 + e1 + e2 + e3 + e4 + e5 + e6 = 3 * E) :
-    e0 + e1 + e2 + e3 + e4 + e5 + e6 = 3 * E := h
-
 /-- Universal 7-vertex 6-subgraph degree-spread bound: e(G_7 - w) - e(G_7 - u) <= C(5,3) = 10. -/
 theorem sub6_spread_le_ten (e_u e_w common_uw only_in_w : Nat)
     (hw : e_w = common_uw + only_in_w)
